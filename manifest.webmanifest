@@ -1,0 +1,17 @@
+{
+  "name": "Healthy cùng Táo – Thực đơn eat clean",
+  "short_name": "Táo Planner",
+  "description": "Lên thực đơn eat clean, tính calo và macro, poster menu tuần và bài đăng cho tiệm.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#f8fafc",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
