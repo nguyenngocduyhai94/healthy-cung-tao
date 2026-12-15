@@ -81,6 +81,7 @@ a.chip{text-decoration:none}
 .item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;transition:transform .25s ease,box-shadow .25s ease}
 .item:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(15,23,42,.08)}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--gl);flex:none;object-fit:cover;display:grid;place-items:center;font-size:28px;overflow:hidden}
+.mthumb{position:relative;cursor:pointer;flex:none}.mthumb input{display:none}.mthumb i{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-style:normal;font-size:15px;line-height:22px;text-align:center;border:2px solid #fff}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:8px;background:#f1f5f9;color:var(--mut)}
 .pill.g{background:var(--gl);color:var(--gd)}
@@ -272,6 +273,7 @@ function weekText(wk,kc){
 /* ---------- small renderers ---------- */
 const img=id=>PH[id]||'';
 function thumb(d){const ph=(d.photos||[])[0];return `<div class="thumb">${ph?`<img src="${img(ph)}" alt="" loading="lazy">`:esc(d.emoji||'🍱')}</div>`}
+function mthumb(d,sz=44){const ph=(d.photos||[])[0];return `<label class="mthumb" aria-label="Thêm ảnh ${esc(d.name)}"><div class="thumb" style="width:${sz}px;height:${sz}px;font-size:${sz*.45}px">${ph?`<img src="${img(ph)}" alt="">`:esc(d.emoji||'🍱')}</div>${ph?'':'<i>+</i>'}<input type="file" accept="image/*" data-c="mphoto" data-id="${esc(d.id)}"></label>`}
 function macro(z){return `<div class="macro"><span><b>${r0(z.k)}</b> kcal</span><span>Đạm <b>${r0(z.p)}</b>g</span><span>Tinh bột <b>${r0(z.c)}</b>g</span><span>Béo <b>${r0(z.f)}</b>g</span></div>`}
 function weekBar(){const wk=U.week;return `<div class="weekbar"><button class="iconbtn" data-a="wk" data-d="-7" aria-label="Tuần trước">‹</button><b>${ddmm(wk)} – ${ddmm(addD(wk,6))}</b><button class="iconbtn" data-a="wk" data-d="7" aria-label="Tuần sau">›</button></div>${wk!==monday(new Date())?`<button class="btn ghost sm" data-a="wknow">Về tuần này</button>`:''}`}
 
@@ -283,7 +285,7 @@ function postCard(wk,di){
   <label class="tick"><input type="checkbox" data-c="kcal" ${U.kcal?'checked':''}> Hiện calo mỗi món</label>
   <textarea class="cap" id="cap" aria-label="Nội dung bài đăng">${esc(postText(wk,di,U.kcal))}</textarea>
   <button class="btn full" data-a="copy" data-t="cap">Sao chép nội dung</button>
-  <div class="postimgs">${items.slice(0,2).map(d=>{const ph=(d.photos||[])[0];return `<figure>${ph?`<img src="${img(ph)}" alt="${esc(d.name)}">`:`<div class="noimg">${esc(d.name)}<br>chưa có ảnh</div>`}${ph?`<button class="btn ghost sm" data-a="saveph" data-id="${esc(ph)}" data-n="${esc(d.name)}">Lưu ảnh</button>`:`<button class="btn ghost sm" data-a="editdish" data-id="${esc(d.id)}">Thêm ảnh</button>`}</figure>`}).join('')}</div>
+  <div class="postimgs">${items.slice(0,2).map(d=>{const ph=(d.photos||[])[0];return `<figure>${ph?`<img src="${img(ph)}" alt="${esc(d.name)}">`:`<div class="noimg">${esc(d.name)}<br>chưa có ảnh</div>`}${ph?`<button class="btn ghost sm" data-a="saveph" data-id="${esc(ph)}" data-n="${esc(d.name)}">Lưu ảnh</button>`:`<label class="btn ghost sm">Thêm ảnh<input type="file" accept="image/*" data-c="mphoto" data-id="${esc(d.id)}" hidden></label>`}</figure>`}).join('')}</div>
   <p class="small muted">Bấm Lưu ảnh rồi chọn “Lưu hình ảnh”, hoặc nhấn giữ ảnh. Facebook không cho ứng dụng đăng hộ, nên Hải dán nội dung và chọn 2 ảnh khi đăng.</p></section>`
 }
 
@@ -315,10 +317,10 @@ VIEWS.menu=()=>{
   const who=`<div class="chips"><button class="chip ${isShop?'on':''}" data-a="target" data-t="shop">Tiệm ${esc(shop().name)}</button>${S.people.map(p=>`<button class="chip ${tg===p.id?'on':''}" data-a="target" data-t="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<a class="chip" href="#people">+ Người</a></div>`;
   let head='',body='';
   if(isShop){
-    head=`<div class="row"><label class="grow">Số món mỗi ngày (tự động)<select data-c="perday">${[1,2,3,4].map(n=>`<option ${shop().perDay==n?'selected':''}>${n}</option>`).join('')}</select></label></div>`;
+    head=`<div class="stack" style="gap:6px"><div class="lbl">Khi bấm Tự động xếp, mỗi ngày bán mấy món?</div><div class="chips">${[1,2,3,4].map(n=>`<button class="chip ${(+shop().perDay||2)===n?'on':''}" data-a="perday" data-n="${n}">${n} món/ngày</button>`).join('')}</div><p class="small muted">Bấm vào hình món để chụp hoặc chọn ảnh, ảnh lưu luôn vào món và bài đăng tự lấy.</p></div>`;
     body=Array.from({length:6},(_,i)=>{const day=m.days[i]||{};const list=day.ban||[];const t=dayTot(day);
       return `<div class="card day"><div class="dayh"><b>${TH[i]}</b><span class="muted">${ddmm(addD(wk,i))}</span></div>
-      ${list.map((x,j)=>{const d=DM[x.d];if(!d)return'';const z=nut(d);return `<div class="mi">${thumb(d).replace('class="thumb"','class="thumb" style="width:44px;height:44px;font-size:20px"')}<div class="nm">${esc(d.name)}<small>${d.price!=null?d.price+'K':'chưa có giá bán'}${z.k?` · ${r0(z.k)} kcal`:''}${z.n&&!z.noP?` · vốn ${vnd(z.cost)}`:''}</small></div><button class="x" data-a="rm" data-day="${i}" data-s="ban" data-j="${j}" aria-label="Bỏ món">×</button></div>`}).join('')}
+      ${list.map((x,j)=>{const d=DM[x.d];if(!d)return'';const z=nut(d);return `<div class="mi">${mthumb(d)}<div class="nm">${esc(d.name)}<small>${d.price!=null?d.price+'K':'chưa có giá bán'}${z.k?` · ${r0(z.k)} kcal`:''}${z.n&&!z.noP?` · vốn ${vnd(z.cost)}`:''}</small></div><button class="x" data-a="rm" data-day="${i}" data-s="ban" data-j="${j}" aria-label="Bỏ món">×</button></div>`}).join('')}
       <button class="add" data-a="pick" data-day="${i}" data-s="ban">+ Thêm món</button>
       ${t.n?`<div class="tot"><div class="row between"><span>Giá bán (1 phần mỗi món)</span><b>${vnd(t.rev)}</b></div><div class="row between"><span>Giá vốn</span><b>${t.cost?vnd(t.cost):'—'}</b></div>${t.cost?`<div class="row between"><span>Lãi</span><b style="color:var(--gd)">${vnd(t.rev-t.cost)}</b></div>`:''}</div>`:''}</div>`}).join('');
   }else{
@@ -327,7 +329,7 @@ VIEWS.menu=()=>{
       :`<div class="hint">${esc(p.name)} chưa có lần đo (chiều cao, cân nặng, tuổi) nên chưa có mục tiêu calo. <a href="#people" data-a="openperson" data-id="${esc(p.id)}">Nhập lần đo</a></div>`;
     body=Array.from({length:7},(_,i)=>{const day=m.days[i]||{};const t=dayTot(day);const pct=c?t.k/c.t*100:0;
       return `<div class="card day"><div class="dayh"><b>${TH[i]}</b><span class="muted">${ddmm(addD(wk,i))}</span></div>
-      ${MEALS.map(([k,lab])=>`<div class="meal"><div class="mh">${lab}</div>${(day[k]||[]).map((x,j)=>{const d=DM[x.d];if(!d)return'';const z=nut(d);const q=x.q||1;return `<div class="mi"><div class="nm">${esc(d.name)}<small>${z.ok?`${r0(z.k*q)} kcal · Đ ${r0(z.p*q)} · TB ${r0(z.c*q)} · B ${r0(z.f*q)}`:'chưa có số dinh dưỡng'}</small></div><div class="step"><button data-a="q" data-day="${i}" data-s="${k}" data-j="${j}" data-d="-0.5" aria-label="Giảm">−</button><span>${String(q).replace('.',',')}</span><button data-a="q" data-day="${i}" data-s="${k}" data-j="${j}" data-d="0.5" aria-label="Tăng">+</button></div><button class="x" data-a="rm" data-day="${i}" data-s="${k}" data-j="${j}" aria-label="Bỏ món">×</button></div>`}).join('')}<button class="add" data-a="pick" data-day="${i}" data-s="${k}">+ Thêm món</button></div>`).join('')}
+      ${MEALS.map(([k,lab])=>`<div class="meal"><div class="mh">${lab}</div>${(day[k]||[]).map((x,j)=>{const d=DM[x.d];if(!d)return'';const z=nut(d);const q=x.q||1;return `<div class="mi">${mthumb(d,40)}<div class="nm">${esc(d.name)}<small>${z.ok?`${r0(z.k*q)} kcal · Đ ${r0(z.p*q)} · TB ${r0(z.c*q)} · B ${r0(z.f*q)}`:'chưa có số dinh dưỡng'}</small></div><div class="step"><button data-a="q" data-day="${i}" data-s="${k}" data-j="${j}" data-d="-0.5" aria-label="Giảm">−</button><span>${String(q).replace('.',',')}</span><button data-a="q" data-day="${i}" data-s="${k}" data-j="${j}" data-d="0.5" aria-label="Tăng">+</button></div><button class="x" data-a="rm" data-day="${i}" data-s="${k}" data-j="${j}" aria-label="Bỏ món">×</button></div>`}).join('')}<button class="add" data-a="pick" data-day="${i}" data-s="${k}">+ Thêm món</button></div>`).join('')}
       ${t.n?`<div class="tot"><div class="row between"><span>Tổng</span><b>${r0(t.k)}${c?` / ${r0(c.t)}`:''} kcal</b></div>${c?`<div class="bar"><i class="${pct>110?'over':''}" style="width:${Math.min(100,pct)}%"></i></div><div class="small ${Math.abs(pct-100)>10?'':'muted'}" style="${Math.abs(pct-100)>10?'color:var(--amber)':''}">${pct<90?`Thiếu ${r0(c.t-t.k)} kcal`:pct>110?`Dư ${r0(t.k-c.t)} kcal`:'Sát mục tiêu'}</div>`:''}<div class="macro"><span>Đạm <b>${r0(t.p)}${c?'/'+r0(c.P):''}</b>g</span><span>Tinh bột <b>${r0(t.c)}${c?'/'+r0(c.C):''}</b>g</span><span>Béo <b>${r0(t.f)}${c?'/'+r0(c.F):''}</b>g</span></div>${t.cost?`<div class="row between"><span>Giá vốn nguyên liệu</span><b>${vnd(t.cost)}</b></div>`:''}</div>`:''}</div>`}).join('');
   }
   const hist=S.menus.filter(x=>x.id.startsWith((isShop?'shop':'p-'+tg)+'_')).sort((a,b)=>a.week<b.week?1:-1).slice(0,12);
@@ -633,6 +635,7 @@ const A={
   savelog:()=>{const p=clone(S.people.find(x=>x.id===U.person));const f=DR.log;const h=num(f.h),w=num(f.w);if(!h||!w){toast('Nhập chiều cao và cân nặng');return}
     const l={date:f.date||today(),h,w,act:+f.act||1.2,goal:f.goal||'lose',age:p.age||null};const pk=num(f.pkg);if(pk)l.pkg=pk;p.logs=(p.logs||[]).filter(x=>x.date!==l.date);p.logs.push(l);delete DR.log;put('people',p.id,p);toast('Đã lưu lần đo')},
   dellog:b=>{const p=clone(S.people.find(x=>x.id===U.person));ask('Xoá lần đo ngày '+ddmm(b.dataset.date)+'?','Xoá',()=>{p.logs=(p.logs||[]).filter(x=>x.date!==b.dataset.date);put('people',p.id,p)})},
+  perday:b=>{put('settings','shop',{...shop(),perDay:+b.dataset.n})},
   cbadd:()=>{DR.set.combos=DR.set.combos||[];DR.set.combos.push({label:'Combo ',price:null,save:null,best:false});render(true)},
   cbrm:b=>{DR.set.combos.splice(+b.dataset.ix,1);render(true)},
   mkbak:async()=>{const o=document.getElementById('bakout');o.innerHTML='<p class="small muted">Đang chuẩn bị…</p>';const photos={};for(const id in BL){photos[id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(BL[id])})}
@@ -655,7 +658,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.i;if(!k)retur
 });
 document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.c;if(!k)return;
   if(k==='kcal'){U.kcal=t.checked;ls('kcal',U.kcal);render(true)}
-  else if(k==='perday'){put('settings','shop',{...shop(),perDay:+t.value})}
+  else if(k==='mphoto'){const f=t.files[0];const id=t.dataset.id;t.value='';if(!f||!DM[id])return;toast('Đang lưu ảnh…');try{const pid=await upload(f,1400);const d=clone(DM[id]);d.photos=[pid,...(d.photos||[])];put('dishes',id,d);t.blur();render(true);toast('Đã lưu ảnh vào món '+d.name)}catch(err){toast('Lưu ảnh lỗi')}}
   else if(k==='iprice'){const i=clone(IM[t.dataset.id]);i.price=pv(t.value);i.priceAt=today();put('ingredients',i.id,i);toast('Đã cập nhật giá '+i.name)}
   else if(k==='ditem'){DR.dish.items[+t.dataset.ix].ing=t.value;refreshCalc()}
   else if(k==='dshop'){DR.dish.shop=t.checked}
