@@ -254,12 +254,46 @@ function dayItems(wk,i){const m=getMenu('shop',wk);return ((m&&m.days[i]&&m.days
 function dayTot(day){let k=0,p=0,c=0,f=0,cost=0,rev=0,n=0;for(const slot in day)for(const x of day[slot]||[]){const d=DM[x.d];if(!d)continue;const q=x.q||1;const z=nut(d);k+=z.k*q;p+=z.p*q;c+=z.c*q;f+=z.f*q;cost+=(z.cost||0)*q;rev+=(d.price||0)*1000*q;n++}return{k,p,c,f,cost,rev,n}}
 
 /* ---------- captions ---------- */
+const P={
+ title:[
+  d=>`🍱 THỰC ĐƠN ${d.N} – ${d.TH}, ${d.D} 🥗`,
+  d=>`🌿 ${d.N} – MENU ${d.THU} (${d.D}) 🌿`,
+  d=>`🥗 HÔM NAY ĂN GÌ? ${d.TH} ${d.D} cùng ${d.n} 💚`,
+  d=>`✨ MENU HEALTHY ${d.THU} – ${d.D} ✨`,
+  d=>`🍃 ${d.TH.toUpperCase()} XANH CÙNG ${d.N} – ${d.D} 🍃`,
+  d=>`💚 THỰC ĐƠN EAT CLEAN ${d.D} – ${d.N} 🍱`,
+ ],
+ vibe:[
+  ['💪 Đầu tuần nạp năng lượng sạch, cả tuần làm việc nhẹ nhàng!','🌞 Thứ Hai bắt đầu thật tươi với bữa trưa healthy nè cả nhà!','🚀 Khởi động tuần mới bằng một bữa ăn đủ chất, ít dầu mỡ!'],
+  ['😋 Thứ Ba đổi vị một chút cho bữa trưa thêm vui!','🌿 Giữa tuần chưa tới nhưng bụng đã đói, Táo lo liền!','💚 Thứ Ba ăn sạch, sống khoẻ, làm việc hăng say!'],
+  ['🔋 Giữa tuần sạc pin bằng bữa ăn cân bằng nè!','🥢 Thứ Tư rồi, thưởng cho mình một phần ăn ngon lành mà vẫn nhẹ bụng!','🌈 Giữa tuần thêm màu xanh vào bữa trưa nha cả nhà!'],
+  ['🍀 Thứ Năm may mắn, bữa trưa cũng phải thật ngon!','✨ Còn chút nữa là cuối tuần, giữ dáng ăn ngon cùng Táo!','🌤️ Thứ Năm nắng nhẹ, ăn healthy cho người thêm nhẹ nhàng!'],
+  ['🎉 Thứ Sáu rồi! Ăn ngon mà không lo nặng bụng!','🥳 Cuối tuần gõ cửa, Táo chuẩn bị món ngon chờ cả nhà!','😍 Thứ Sáu vui vẻ với bữa trưa sạch và đầy đủ chất!'],
+  ['🌻 Thứ Bảy thong thả, ăn healthy cho trọn ngày nghỉ!','🧺 Cuối tuần vẫn giữ nếp ăn sạch nha cả nhà!','☀️ Thứ Bảy chill nhẹ, có Táo lo phần ăn ngon!'],
+  ['🌿 Chủ nhật thảnh thơi, bữa ăn nhẹ nhàng cho cả nhà!'],
+ ],
+ open:['✨ Đổi vị bữa ăn với hai món ngon hấp dẫn hôm nay:','👇 Thực đơn hôm nay có gì nè:','🍽️ Hôm nay Táo mời cả nhà:','🌟 Hai món ngon đang chờ bạn:','📋 Menu hôm nay gồm:','😋 Chốt đơn liền tay hai món này nha:'],
+ desc:['🥦 Ngon miệng, đủ chất, chế biến theo phong cách healthy, hạn chế dầu mỡ và gia vị. Nguyên liệu tươi mới mỗi ngày, món ăn luôn được chuẩn bị chỉn chu ❤️',
+  '🌿 Nguyên liệu Táo đi chợ mỗi sáng, ít dầu, ít muối, giữ trọn vị tự nhiên của món ăn. Ăn no mà vẫn nhẹ bụng 💚',
+  '🥗 Đạm nạc, rau xanh, tinh bột tốt, mỗi phần đều được cân đối để bạn ăn ngon mà không lo nặng nề ✨',
+  '🍳 Nấu mới trong ngày, nêm nếm vừa phải, không bột ngọt nhiều, hợp cho cả người đang giữ dáng lẫn người chỉ muốn ăn sạch 🌱',
+  '💚 Mỗi hộp cơm là một bữa cân bằng: có đạm, có rau, có tinh bột tốt. Táo chăm từng phần như nấu cho nhà mình 🏡',
+  '🌱 Ít dầu mỡ, nhiều rau củ, vị thanh mà đậm đà. Ăn healthy không hề nhạt nhẽo đâu nha 😉'],
+ cta:['📩 Inbox đặt món ngay để Táo chuẩn bị phần ăn nhé!','💬 Nhắn Táo sớm để giữ phần nha, món ngon dễ hết lắm!','📲 Đặt trước giúp Táo để phần ăn tới tay bạn đúng giờ nhé!','🛒 Inbox Táo ngay, số lượng mỗi ngày có hạn!','📩 Comment hoặc inbox để Táo lên đơn liền nè!'],
+ close:['Healthy cùng Táo – Ăn ngon, sống khỏe mỗi ngày! 💚','Ăn sạch hôm nay, khoẻ đẹp ngày mai 🌿 – Healthy cùng Táo','Cảm ơn cả nhà đã tin chọn Táo 🍎💚','Mỗi ngày một món ngon, một lựa chọn thông minh 💡 – Healthy cùng Táo','Táo chúc cả nhà bữa trưa thật ngon miệng 😋💚'],
+};
+const pick=(arr,seed)=>arr[((seed%arr.length)+arr.length)%arr.length];
 function postText(wk,di,kc){
-  const sh=shop();const items=dayItems(wk,di);const date=addD(wk,di);
-  const opens=(sh.opens||[]).filter(Boolean);const open=opens.length?opens[pISO(date).getDate()%opens.length]:'';
-  const line=items.map(d=>{const z=nut(d);return `${d.emoji||'🍱'} ${d.name}: ${d.price!=null?d.price+'K':''}${kc&&z.k?` (${r0(z.k)} kcal)`:''}`}).join(' ');
-  const info=[sh.ship&&`🚚 ${sh.ship}`,sh.freeship&&`🛵 ${sh.freeship}`,sh.phone&&`📞 ${sh.phone}${sh.contact?' – '+sh.contact:''}`].filter(Boolean).join(' ');
-  return [`🍱 THỰC ĐƠN ${sh.name.toUpperCase()} – ${ddmm(date)} 🥗`,open&&`✨ ${open}`,line,sh.desc,sh.cta&&`📩 ${sh.cta}`,info,sh.closing,sh.tags].filter(Boolean).join('\n')
+  const sh=shop();const items=dayItems(wk,di);const date=addD(wk,di);const dn=Math.round(pISO(date)/864e5);const v=(U.pv&&U.pv[date])||0;const sd=dn+v*7;
+  const ex=(t)=>String(t||'').trim();const addPool=(arr,extra)=>[...arr,...(extra||[]).map(ex).filter(Boolean).filter(x=>!arr.includes(x))];
+  const opens=addPool(P.open,(sh.opens||[]).map(o=>o.startsWith('✨')?o:'✨ '+o));
+  const descs=addPool(P.desc,[sh.desc]);const ctas=addPool(P.cta,[sh.cta&&(sh.cta.startsWith('📩')?sh.cta:'📩 '+sh.cta)]);const closes=addPool(P.close,[sh.closing]);
+  const d={N:sh.name.toUpperCase(),n:sh.name,TH:TH[di],THU:TH[di].toUpperCase(),D:ddmm(date)};
+  const lines=items.map(x=>{const z=nut(x);return `${x.emoji||'🍱'} ${x.name} – ${x.price!=null?x.price+'K':''}${kc&&z.k?` · 🔥 ${r0(z.k)} kcal`:''}`});
+  const info=[sh.ship&&`🚚 ${sh.ship}`,sh.freeship&&`🛵 ${sh.freeship}`,sh.phone&&`📞 ${sh.phone}${sh.contact?' – '+sh.contact:''}`,sh.address&&`📍 ${sh.address}`].filter(Boolean);
+  const B=[pick(P.title,dn*5+v)(d),'',pick(P.vibe[di]||P.vibe[0],dn*3+v),pick(opens,dn*7+v),...lines,'',pick(descs,dn*11+v),'',pick(ctas,dn*13+v),...info,'',pick(closes,dn*17+v)];
+  if(sh.tags)B.push(sh.tags);
+  return B.join('\n').replace(/\n{3,}/g,'\n\n')
 }
 function weekText(wk,kc){
   const sh=shop();const L=[`🌿 THỰC ĐƠN TUẦN ${ddmm(wk)} - ${ddmm(addD(wk,5))} | ${sh.name.toUpperCase()} 🥗`,''];
@@ -285,7 +319,7 @@ function postCard(wk,di){
   return `<section class="card stack"><div class="row between"><h2>Bài đăng ${TH[di]} ${ddmm(date)}</h2></div>${chips}
   <label class="tick"><input type="checkbox" data-c="kcal" ${U.kcal?'checked':''}> Hiện calo mỗi món</label>
   <textarea class="cap" id="cap" aria-label="Nội dung bài đăng">${esc(postText(wk,di,U.kcal))}</textarea>
-  <button class="btn full" data-a="copy" data-t="cap">Sao chép nội dung</button>
+  <div class="g2"><button class="btn" data-a="copy" data-t="cap">Sao chép nội dung</button><button class="btn ghost" data-a="pvar" data-date="${esc(date)}">Đổi cách viết</button></div>
   <div class="postimgs">${items.slice(0,2).map(d=>{const ph=(d.photos||[])[0];return `<figure>${ph?`<img src="${img(ph)}" alt="${esc(d.name)}">`:`<div class="noimg">${esc(d.name)}<br>chưa có ảnh</div>`}${ph?`<button class="btn ghost sm" data-a="saveph" data-id="${esc(ph)}" data-n="${esc(d.name)}">Lưu ảnh</button>`:`<label class="btn ghost sm">Thêm ảnh<input type="file" accept="image/*" data-c="mphoto" data-id="${esc(d.id)}" hidden></label>`}</figure>`}).join('')}</div>
   <p class="small muted">Bấm Lưu ảnh rồi chọn “Lưu hình ảnh”, hoặc nhấn giữ ảnh. Facebook không cho ứng dụng đăng hộ, nên Hải dán nội dung và chọn 2 ảnh khi đăng.</p></section>`
 }
@@ -418,8 +452,8 @@ VIEWS.settings=()=>{
   <section class="card stack"><h3>Combo tuần (giá nhập tay)</h3><p class="small muted">Giá và tiền tiết kiệm tính theo nghìn đồng.</p>
    ${(s.combos||[]).map((c,i)=>`<div class="combo"><label>Tên combo<input value="${esc(c.label)}" data-i="cb" data-ix="${i}" data-f="label"></label><label>Giá<input inputmode="numeric" value="${esc(c.price??'')}" data-i="cb" data-ix="${i}" data-f="price"></label><label>Tiết kiệm<input inputmode="numeric" value="${esc(c.save??'')}" data-i="cb" data-ix="${i}" data-f="save"></label><button class="x" data-a="cbrm" data-ix="${i}" aria-label="Xoá combo">×</button></div><label class="tick small"><input type="checkbox" data-c="cbbest" data-ix="${i}" ${c.best?'checked':''}> Gắn nhãn Best seller</label>`).join('')}
    <button class="add" data-a="cbadd">+ Thêm combo</button></section>
-  <section class="card stack"><h3>Khung bài đăng hằng ngày</h3>
-   <label>Câu mở đầu (mỗi dòng một câu, app đổi luân phiên theo ngày)<textarea data-i="set" data-f="opens">${esc((s.opens||[]).join('\n'))}</textarea></label>
+  <section class="card stack"><h3>Khung bài đăng hằng ngày</h3><p class="small muted">App có sẵn nhiều tiêu đề, câu mở, đoạn mô tả, lời mời và câu kết, tự đổi theo ngày. Câu Hải viết ở đây được trộn thêm vào.</p>
+   <label>Câu mở đầu riêng của tiệm (mỗi dòng một câu, app trộn với các câu có sẵn để mỗi ngày một kiểu)<textarea data-i="set" data-f="opens">${esc((s.opens||[]).join('\n'))}</textarea></label>
    <label>Đoạn mô tả<textarea data-i="set" data-f="desc">${esc(s.desc)}</textarea></label>
    ${fld('cta','Lời mời đặt món')}${fld('closing','Câu kết')}${fld('tags','Hashtag (không bắt buộc)','#eatclean #soctrang')}${fld('slogan','Câu chân poster')}</section>
   <button class="btn full" data-a="saveset">Lưu cài đặt</button>
@@ -641,6 +675,7 @@ const A={
   savelog:()=>{const p=clone(S.people.find(x=>x.id===U.person));const f=DR.log;const h=num(f.h),w=num(f.w);if(!h||!w){toast('Nhập chiều cao và cân nặng');return}
     const l={date:f.date||today(),h,w,act:+f.act||1.2,goal:f.goal||'lose',age:p.age||null};const pk=num(f.pkg);if(pk)l.pkg=pk;p.logs=(p.logs||[]).filter(x=>x.date!==l.date);p.logs.push(l);delete DR.log;put('people',p.id,p);toast('Đã lưu lần đo')},
   dellog:b=>{const p=clone(S.people.find(x=>x.id===U.person));ask('Xoá lần đo ngày '+ddmm(b.dataset.date)+'?','Xoá',()=>{p.logs=(p.logs||[]).filter(x=>x.date!==b.dataset.date);put('people',p.id,p)})},
+  pvar:b=>{U.pv=U.pv||{};U.pv[b.dataset.date]=(U.pv[b.dataset.date]||0)+1;render(true)},
   perday:b=>{put('settings','shop',{...shop(),perDay:+b.dataset.n})},
   cbadd:()=>{DR.set.combos=DR.set.combos||[];DR.set.combos.push({label:'Combo ',price:null,save:null,best:false});render(true)},
   cbrm:b=>{DR.set.combos.splice(+b.dataset.ix,1);render(true)},
