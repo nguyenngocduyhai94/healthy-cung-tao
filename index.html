@@ -50,7 +50,8 @@ main{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:20px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #86efac;outline-offset:2px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
 input,select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
-textarea{min-height:90px;resize:vertical;line-height:1.5}
+textarea{min-height:90px;resize:none;line-height:1.5;overflow:hidden}
+textarea.one{min-height:44px}
 .lbl{font-size:13px;color:var(--mut);font-weight:500;margin-top:4px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -207,7 +208,7 @@ function idx(){IM={};for(const i of S.ingredients)IM[i.id]=i;DM={};for(const d o
 /* ---------- toast / banner / sheet ---------- */
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2400)}
 function banner(t){$('#banner').innerHTML=t?`<div>${esc(t)}</div>`:''}
-function openSheet(h){$('#panel').innerHTML='<div class="grab"></div>'+h;$('#sheet').hidden=false;document.body.style.overflow='hidden'}
+function openSheet(h){$('#panel').innerHTML='<div class="grab"></div>'+h;$('#sheet').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>fitAll($('#panel')))}
 function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';document.body.style.overflow='';for(const k of ['dish','ing','p'])delete DR[k];if(pending)render(true)}
 let CF=null,BAK=null;
 function ask(text,ok,fn){CF=fn;openSheet(`<h2>${esc(text)}</h2><div class="sheet-actions"><button class="btn" data-a="cfok">${esc(ok)}</button><button class="btn ghost" data-a="close">Huỷ</button></div>`)}
@@ -411,7 +412,7 @@ VIEWS.poster=()=>{
 
 VIEWS.settings=()=>{
   const s=DR.set||(DR.set=clone(shop()));
-  const fld=(k,t,ph='')=>`<label>${t}<input value="${esc(s[k])}" data-i="set" data-f="${k}" placeholder="${esc(ph)}"></label>`;
+  const fld=(k,t,ph='')=>`<label>${t}<textarea class="one" rows="1" data-i="set" data-f="${k}" placeholder="${esc(ph)}">${esc(s[k])}</textarea></label>`;
   return `<section class="stack"><h1>Cài đặt tiệm</h1><p class="muted">Dùng cho poster và bài đăng.</p></section>
   <section class="card stack"><h3>Thông tin tiệm</h3>${fld('name','Tên tiệm')}<div class="g2">${fld('phone','Số điện thoại / Zalo')}${fld('contact','Tên người nhận order')}</div>${fld('address','Địa chỉ')}<div class="g2">${fld('hours','Giờ nhận order')}${fld('ship','Dòng giờ ship')}</div>${fld('freeship','Dòng freeship')}</section>
   <section class="card stack"><h3>Combo tuần (giá nhập tay)</h3><p class="small muted">Giá và tiền tiết kiệm tính theo nghìn đồng.</p>
@@ -429,6 +430,10 @@ VIEWS.settings=()=>{
   <section class="card stack"><h3>Cài lên màn hình chính iPhone</h3><p class="small">Mở trang này bằng Safari → bấm nút Chia sẻ → “Thêm vào MH chính”. Sau đó mở app từ biểu tượng, dùng được cả khi mất mạng.</p></section>`
 };
 
+/* ---------- auto-grow text boxes ---------- */
+function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function fitAll(root){for(const t of (root||document).querySelectorAll('textarea'))fit(t)}
+addEventListener('resize',()=>fitAll());
 /* ---------- render ---------- */
 let pending=false,rq=0;
 function busy(){const a=document.activeElement;return a&&V.contains(a)&&a.matches('input,textarea,select')}
@@ -437,6 +442,7 @@ function render(force){
   pending=false;const r=VIEWS[U.route]?U.route:'home';
   V.innerHTML=VIEWS[r]();
   const tab=r==='ings'?'dishes':r;for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.t===tab);
+  fitAll(V);
   if(r==='people')drawChart();
   if(r==='poster')paintPoster();
 }
@@ -455,7 +461,7 @@ function dishCalc(d){const z=nut(d);const lai=d.price!=null&&z.n&&!z.noP?d.price
 function ingOpts(sel){return `<option value="">Chọn nguyên liệu…</option>`+S.ingredients.slice().sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(i=>`<option value="${esc(i.id)}" ${i.id===sel?'selected':''}>${esc(i.name)}</option>`).join('')}
 function dishSheet(){const d=DR.dish;
   openSheet(`<h2>${d._new?'Món mới':'Sửa món'}</h2>
-  <label>Tên món<input value="${esc(d.name)}" data-i="df" data-f="name" placeholder="vd Gà sốt mắm"></label>
+  <label>Tên món<textarea class="one" rows="1" data-i="df" data-f="name" placeholder="vd Gà sốt mắm">${esc(d.name)}</textarea></label>
   <div class="g2"><label>Biểu tượng trong bài đăng<input value="${esc(d.emoji||'')}" data-i="df" data-f="emoji" placeholder="🍗"></label><label>Giá bán (nghìn đồng)<input inputmode="numeric" value="${esc(d.price??'')}" data-i="df" data-f="price" data-n="1" placeholder="45"></label></div>
   <div class="lbl">Bữa phù hợp</div><div class="chips wrap">${MEALS.map(([k,t])=>`<button class="chip ${(d.meals||[]).includes(k)?'on':''}" data-a="dmeal" data-k="${k}">${t}</button>`).join('')}</div>
   <div class="lbl">Kiểu món</div><div class="chips wrap">${STYLES.map(([k,t])=>`<button class="chip ${d.style===k?'on':''}" data-a="dstyle" data-k="${k}">${t}</button>`).join('')}</div>
@@ -644,7 +650,7 @@ const A={
   saveset:()=>{const s=DR.set;if(!s.name.trim()){toast('Nhập tên tiệm');return}put('settings','shop',s);toast('Đã lưu cài đặt')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){if(b.tagName==='A'&&!['gotarget','newdish','openperson'].includes(b.dataset.a))return;f(b,e)}});
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.i;if(!k)return;const v=t.value,f=t.dataset.f;
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){if(t.classList.contains('one')&&/\n/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\n/g,' ');t.setSelectionRange(p,p)}fit(t)}const k=t.dataset.i;if(!k)return;const v=t.value,f=t.dataset.f;
   if(k==='dq'){U.dq=v;const pos=t.selectionStart;render(true);const n=V.querySelector('[data-i="dq"]');n.focus();n.setSelectionRange(pos,pos)}
   else if(k==='iq'){U.iq=v;const pos=t.selectionStart;render(true);const n=V.querySelector('[data-i="iq"]');n.focus();n.setSelectionRange(pos,pos)}
   else if(k==='pkq'){U.pickQ=v;const pos=t.selectionStart;pickSheet();const n=$('#pkq');n.focus();n.setSelectionRange(pos,pos)}
