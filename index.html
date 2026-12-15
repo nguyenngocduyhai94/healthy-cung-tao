@@ -330,7 +330,8 @@ VIEWS.home=()=>{
   const t=new Date();const wk=monday(t);let di=U.pday??((t.getDay()+6)%7);if(di>5)di=0;
   const sh=shop();const noPrice=S.ingredients.filter(i=>i.price==null).length;const noNut=S.ingredients.filter(i=>i.kcal==null).length;
   const withPh=S.dishes.filter(d=>(d.photos||[]).length).length;
-  return `<section class="stack"><p class="muted">${TH[(t.getDay()+6)%7]}, ${ddmm(today())}/${t.getFullYear()}</p><h1>Chào Hải, hôm nay ${esc(sh.name)} bán gì?</h1></section>
+  const an=U.autoNote;
+  return `${an?`<section class="card stack" style="background:#f0fdf4;border-color:#bbf7d0"><h3>Đã tự tạo thực đơn tuần ${ddmm(an.week)} – ${ddmm(addD(an.week,6))}</h3><p class="small">Cho: ${esc(an.who.join(', '))}. Xếp theo thói quen các tuần trước, Hải vào xem và sửa nhé.</p><div class="g2"><button class="btn" data-a="gonext" data-w="${esc(an.week)}">Xem thực đơn</button><button class="btn ghost" data-a="hidenote">Để sau</button></div></section>`:''}<section class="stack"><p class="muted">${TH[(t.getDay()+6)%7]}, ${ddmm(today())}/${t.getFullYear()}</p><h1>Chào Hải, hôm nay ${esc(sh.name)} bán gì?</h1></section>
   ${postCard(wk,di)}
   <div class="quick">
    <a href="#menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Lập thực đơn</a>
@@ -452,6 +453,10 @@ VIEWS.settings=()=>{
   <section class="card stack"><h3>Combo tuần (giá nhập tay)</h3><p class="small muted">Giá và tiền tiết kiệm tính theo nghìn đồng.</p>
    ${(s.combos||[]).map((c,i)=>`<div class="combo"><label>Tên combo<input value="${esc(c.label)}" data-i="cb" data-ix="${i}" data-f="label"></label><label>Giá<input inputmode="numeric" value="${esc(c.price??'')}" data-i="cb" data-ix="${i}" data-f="price"></label><label>Tiết kiệm<input inputmode="numeric" value="${esc(c.save??'')}" data-i="cb" data-ix="${i}" data-f="save"></label><button class="x" data-a="cbrm" data-ix="${i}" aria-label="Xoá combo">×</button></div><label class="tick small"><input type="checkbox" data-c="cbbest" data-ix="${i}" ${c.best?'checked':''}> Gắn nhãn Best seller</label>`).join('')}
    <button class="add" data-a="cbadd">+ Thêm combo</button></section>
+  <section class="card stack"><h3>Tự tạo thực đơn tuần sau</h3>
+   <label class="tick"><input type="checkbox" data-c="autoon" ${s.autoOn===false?'':'checked'}> Bật tự tạo</label>
+   <label>Từ ngày nào trong tuần thì tạo sẵn tuần sau<select data-i="set" data-f="autoDay">${TH.map((t,i)=>`<option value="${i}" ${(s.autoDay==null?6:+s.autoDay)===i?'selected':''}>${t}</option>`).join('')}</select></label>
+   <p class="small muted">App là trang web nên không chạy ngầm: từ ngày này trở đi, lần đầu Hải mở app thì app tự xếp tuần sau cho tiệm (và cho người nào đã có thực đơn), theo thói quen các tuần đã lưu, tránh lặp món tuần trước. Tuần đã có món thì app không đụng vào.</p></section>
   <section class="card stack"><h3>Khung bài đăng hằng ngày</h3><p class="small muted">App có sẵn nhiều tiêu đề, câu mở, đoạn mô tả, lời mời và câu kết, tự đổi theo ngày. Câu Hải viết ở đây được trộn thêm vào.</p>
    <label>Câu mở đầu riêng của tiệm (mỗi dòng một câu, app trộn với các câu có sẵn để mỗi ngày một kiểu)<textarea data-i="set" data-f="opens">${esc((s.opens||[]).join('\n'))}</textarea></label>
    <label>Đoạn mô tả<textarea data-i="set" data-f="desc">${esc(s.desc)}</textarea></label>
@@ -546,28 +551,46 @@ function pickSheet(){const q=U.pickQ.toLowerCase();const shopT=U.target==='shop'
 function curMenu(){return clone(getMenu(U.target,U.week))||newMenu(U.target,U.week)}
 function saveMenu(m){return put('menus',menuId(U.target,U.week),m)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function autoShop(){
-  const cand=S.dishes.filter(d=>d.shop);const n=+shop().perDay||2;
-  if(cand.length<n){toast('Cần ít nhất '+n+' món đánh dấu “Bán ở tiệm”');return}
-  const m=newMenu('shop',U.week);let pool=[];const prev=getMenu('shop',addD(U.week,-7));const lastWeek=new Set((prev?prev.days.flatMap(d=>(d.ban||[]).map(x=>x.d)):[]));
-  for(let i=0;i<6;i++){const picked=[];for(let k=0;k<n;k++){if(!pool.length){pool=shuffle(cand.map(d=>d.id)).sort((a,b)=>lastWeek.has(a)-lastWeek.has(b))}let ix=pool.findIndex(id=>!picked.includes(id));if(ix<0)ix=0;picked.push(pool.splice(ix,1)[0])}m.days[i].ban=picked.map(d=>({d,q:1}))}
-  saveMenu(m);toast('Đã xếp '+n+' món/ngày, có thể đổi tay từng món')
-}
-function autoPerson(){
-  const p=S.people.find(x=>x.id===U.target);const c=calc(p,lastLog(p));if(!c){toast('Cần nhập lần đo để có mục tiêu calo');return}
-  const ok=S.dishes.filter(d=>{const z=nut(d);return z.ok&&z.k>0});
-  const by={};for(const[k]of MEALS)by[k]=ok.filter(d=>(d.meals||[]).includes(k));
-  const meals=MEALS.map(m=>m[0]).filter(k=>by[k].length);
-  if(!meals.length){toast('Chưa có món nào đủ số calo để xếp tự động');return}
-  const sh=meals.reduce((s,k)=>s+MS[k],0);const m=newMenu(U.target,U.week);let prev={};const used={};
+/* Học thói quen từ các tuần đã lưu: món hay chọn, món hợp thứ mấy, cặp món hay đi cùng */
+function habits(tg,wk){const pre=(tg==='shop'?'shop':'p-'+tg)+'_';const f={},day={},pair={};let weeks=0;
+  for(const m of S.menus){if(!m.id.startsWith(pre)||m.week===wk)continue;let any=false;
+    (m.days||[]).forEach((d,i)=>{const ids=[];for(const k in d)for(const x of d[k]||[]){ids.push(x.d);f[x.d]=(f[x.d]||0)+1;const kk=x.d+'@'+i;day[kk]=(day[kk]||0)+1;any=true}
+      for(const a of ids)for(const b of ids)if(a<b){const kk=a+'|'+b;pair[kk]=(pair[kk]||0)+1}});if(any)weeks++}
+  const prev=getMenu(tg,addD(wk,-7));const last=new Set(prev?prev.days.flatMap(d=>Object.values(d).flat().map(x=>x.d)):[]);
+  return{f,day,pair,last,weeks}}
+function wpick(arr,w){let t=w.reduce((a,b)=>a+b,0);if(t<=0)return arr[Math.floor(Math.random()*arr.length)];let r=Math.random()*t;for(let j=0;j<arr.length;j++){r-=w[j];if(r<=0)return arr[j]}return arr[arr.length-1]}
+function buildShop(wk){
+  const cand=S.dishes.filter(d=>d.shop);const n=+shop().perDay||2;if(cand.length<n)return 'Cần ít nhất '+n+' món đánh dấu “Bán ở tiệm”';
+  const H=habits('shop',wk);const m=newMenu('shop',wk);const used={};
+  for(let i=0;i<6;i++){const picked=[];
+    for(let k=0;k<n;k++){const arr=cand.filter(d=>!picked.includes(d.id));
+      const w=arr.map(d=>{let s=1+(H.f[d.id]||0)*.6+(H.day[d.id+'@'+i]||0)*2;for(const q of picked){const kk=d.id<q?d.id+'|'+q:q+'|'+d.id;s+=(H.pair[kk]||0)*2.5}
+        if(H.last.has(d.id))s*=.15;if(used[d.id])s*=.05;return s});
+      const d=wpick(arr,w);picked.push(d.id);used[d.id]=(used[d.id]||0)+1}
+    m.days[i].ban=picked.map(d=>({d,q:1}))}
+  return m}
+function buildPerson(tg,wk){
+  const p=S.people.find(x=>x.id===tg);const c=p&&calc(p,lastLog(p));if(!c)return 'Cần nhập lần đo để có mục tiêu calo';
+  const ok=S.dishes.filter(d=>{const z=nut(d);return z.ok&&z.k>0});const by={};for(const[k]of MEALS)by[k]=ok.filter(d=>(d.meals||[]).includes(k));
+  const meals=MEALS.map(m=>m[0]).filter(k=>by[k].length);if(!meals.length)return 'Chưa có món nào đủ số calo để xếp tự động';
+  const H=habits(tg,wk);const sh=meals.reduce((s,k)=>s+MS[k],0);const m=newMenu(tg,wk);let prev={};const used={};
   for(let i=0;i<7;i++){let best=null,bs=1e9;
     for(let t=0;t<250;t++){const day={};let K=0,P=0;
-      for(const k of meals){const opts=by[k].filter(d=>d.id!==prev[k]);const arr=opts.length?opts:by[k];const w=arr.map(d=>1/(1+(used[d.id]||0)));let r=Math.random()*w.reduce((a,b)=>a+b,0),d=arr[0];for(let j=0;j<arr.length;j++){r-=w[j];if(r<=0){d=arr[j];break}}
+      for(const k of meals){const opts=by[k].filter(d=>d.id!==prev[k]);const arr=opts.length?opts:by[k];
+        const d=wpick(arr,arr.map(d=>(1+(H.f[d.id]||0)*.5+(H.day[d.id+'@'+i]||0)*1.5)*(H.last.has(d.id)?.4:1)/(1+(used[d.id]||0))));
         const z=nut(d);let q=Math.round(c.t*MS[k]/sh/z.k*2)/2;q=Math.max(.5,Math.min(2,q));day[k]=[{d:d.id,q}];K+=z.k*q;P+=z.p*q}
       const s=Math.abs(K-c.t)/c.t+.6*Math.abs(P-c.P)/c.P;if(s<bs){bs=s;best=day}}
     m.days[i]=best;for(const k in best){prev[k]=best[k][0].d;used[prev[k]]=(used[prev[k]]||0)+1}}
-  saveMenu(m);toast('Đã xếp thực đơn sát mục tiêu, chỉnh khẩu phần bằng nút − +')
-}
+  return m}
+function autoShop(){const m=buildShop(U.week);if(typeof m==='string'){toast(m);return}saveMenu(m);const w=habits('shop',U.week).weeks;toast(w?`Đã xếp theo thói quen của ${w} tuần đã lưu, đổi tay được`:'Đã xếp ngẫu nhiên (chưa có tuần cũ để học), đổi tay được')}
+function autoPerson(){const m=buildPerson(U.target,U.week);if(typeof m==='string'){toast(m);return}saveMenu(m);toast('Đã xếp thực đơn sát mục tiêu, chỉnh khẩu phần bằng nút − +')}
+/* Tự tạo thực đơn tuần sau khi tới ngày đã chọn (chạy lúc mở app) */
+function autoSchedule(){const sh=shop();if(sh.autoOn===false)return;const now=new Date();const wd=(now.getDay()+6)%7;const ad=sh.autoDay==null?6:+sh.autoDay;if(wd<ad)return;
+  const nw=addD(monday(now),7);const done=[];const lastAuto={...(sh.lastAuto||{})};
+  const targets=['shop',...S.people.filter(p=>S.menus.some(m=>m.id.startsWith('p-'+p.id+'_'))).map(p=>p.id)];
+  for(const tg of targets){if(lastAuto[tg]===nw||getMenu(tg,nw))continue;const m=tg==='shop'?buildShop(nw):buildPerson(tg,nw);lastAuto[tg]=nw;if(typeof m==='string')continue;put('menus',menuId(tg,nw),m);done.push(tg==='shop'?'tiệm':(S.people.find(p=>p.id===tg)||{}).name)}
+  if(JSON.stringify(lastAuto)!==JSON.stringify(sh.lastAuto||{}))put('settings','shop',{...sh,lastAuto});
+  if(done.length)U.autoNote={week:nw,who:done}}
 
 /* ---------- poster ---------- */
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
@@ -676,6 +699,9 @@ const A={
     const l={date:f.date||today(),h,w,act:+f.act||1.2,goal:f.goal||'lose',age:p.age||null};const pk=num(f.pkg);if(pk)l.pkg=pk;p.logs=(p.logs||[]).filter(x=>x.date!==l.date);p.logs.push(l);delete DR.log;put('people',p.id,p);toast('Đã lưu lần đo')},
   dellog:b=>{const p=clone(S.people.find(x=>x.id===U.person));ask('Xoá lần đo ngày '+ddmm(b.dataset.date)+'?','Xoá',()=>{p.logs=(p.logs||[]).filter(x=>x.date!==b.dataset.date);put('people',p.id,p)})},
   pvar:b=>{U.pv=U.pv||{};U.pv[b.dataset.date]=(U.pv[b.dataset.date]||0)+1;render(true)},
+  gonext:b=>{U.week=b.dataset.w;U.target='shop';U.autoNote=null;location.hash='menu'},
+  hidenote:()=>{U.autoNote=null;render(true)},
+  autoon:()=>{},
   perday:b=>{put('settings','shop',{...shop(),perDay:+b.dataset.n})},
   cbadd:()=>{DR.set.combos=DR.set.combos||[];DR.set.combos.push({label:'Combo ',price:null,save:null,best:false});render(true)},
   cbrm:b=>{DR.set.combos.splice(+b.dataset.ix,1);render(true)},
@@ -703,6 +729,7 @@ document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.c;if(!
   else if(k==='iprice'){const i=clone(IM[t.dataset.id]);i.price=pv(t.value);i.priceAt=today();put('ingredients',i.id,i);toast('Đã cập nhật giá '+i.name)}
   else if(k==='ditem'){DR.dish.items[+t.dataset.ix].ing=t.value;refreshCalc()}
   else if(k==='dshop'){DR.dish.shop=t.checked}
+  else if(k==='autoon'){DR.set.autoOn=t.checked}
   else if(k==='cbbest'){DR.set.combos[+t.dataset.ix].best=t.checked}
   else if(k==='phup'){const files=[...t.files];if(!files.length)return;toast('Đang tải '+files.length+' ảnh…');for(const f of files){try{const id=await upload(f,1400);if(id&&DR.dish){DR.dish.photos=DR.dish.photos||[];DR.dish.photos.push(id)}}catch(err){toast('Tải ảnh lỗi: '+(err&&err.message||''))}}if(DR.dish){dishSheet();toast('Đã thêm ảnh, nhớ bấm Lưu món')}}
   else if(k==='imp'){const f=t.files[0];t.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch{toast('File không đúng định dạng');return}if(!o||!Array.isArray(o.dishes)){toast('File không phải file sao lưu của app');return}
@@ -712,7 +739,7 @@ document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.c;if(!
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 
 /* ---------- boot ---------- */
-loadAll();go();
+loadAll();autoSchedule();go();
 idbAll().then(all=>{for(const k in all)addPhoto(k,all[k]);render()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

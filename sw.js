@@ -1,6 +1,6 @@
 // Lưu app vào máy để mở nhanh và dùng được khi mất mạng.
 // Mỗi lần cập nhật app, tăng VERSION để máy tải bản mới.
-const VERSION = 'v1.3.0';
+const VERSION = 'v1.4.0';
 const CACHE = `healthy-cung-tao-${VERSION}`;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
