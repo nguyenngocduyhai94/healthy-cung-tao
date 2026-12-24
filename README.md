@@ -10,6 +10,7 @@ Web app (PWA) lên thực đơn eat clean cho gia đình và tiệm Healthy cùn
 
 ## Lưu dữ liệu
 Hiện lưu ngay trong máy (localStorage + IndexedDB cho ảnh). Chuyển sang máy khác bằng file sao lưu trong Cài đặt tiệm.
+Bản dự phòng trong máy: `-lan-truoc` (lần mở trước), `-truoc-nhap` (trước khi nhập file), `-hong` (bản bị hỏng), đều nối sau khoá `hct-data-v1`. `put / del` trả về `true` chỉ khi đã lưu thật.
 Sau này nối kho dữ liệu chung: thay các hàm `persist / loadAll / put / del / idbPut` trong `index.html`.
 
 ## Cập nhật
