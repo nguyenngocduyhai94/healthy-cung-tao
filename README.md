@@ -6,7 +6,7 @@ Web app (PWA) lên thực đơn eat clean cho gia đình và tiệm Healthy cùn
 - Thư viện món: nguyên liệu + số gam, calo và macro mỗi phần, ảnh món, giá vốn, giá bán, lãi.
 - Nguyên liệu & giá chợ (đ/kg), dinh dưỡng trên 100g có ghi nguồn.
 - Thực đơn tuần: tự động hoặc chọn tay, cho tiệm hoặc từng người.
-- Poster menu tuần (lưu ảnh) và bài đăng hằng ngày / cả tuần (sao chép).
+- Poster menu tuần (lưu ảnh) và bài đăng hằng ngày / cả tuần (sao chép), bài hằng ngày chọn được kiểu (mảng `KINDS` trong `index.html`).
 
 ## Lưu dữ liệu
 Hiện lưu ngay trong máy (localStorage + IndexedDB cho ảnh). Chuyển sang máy khác bằng file sao lưu trong Cài đặt tiệm.
